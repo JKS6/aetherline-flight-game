@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#081a29">
+  <title>AETHERLINE — Island Flight Trials</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#071622;color:#effaff;font-synthesis:none;text-rendering:optimizeLegibility}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071622}body{user-select:none;-webkit-user-select:none}
+    #landscape,#flight{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+    #landscape{z-index:0}#flight{z-index:1;background:transparent}
+    .vignette{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,15,26,.24),transparent 35%,transparent 72%,rgba(3,12,21,.1));}
+    .topline{position:fixed;top:24px;left:30px;right:30px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;text-shadow:0 2px 18px #102c3c}
+    .brand{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.24em;font-weight:800}.brandmark{width:31px;height:31px;border:1px solid #72e7d4;border-radius:50%;display:grid;place-items:center;color:#82f1dc;font-size:15px;box-shadow:0 0 22px #35e3c433}
+    .topmeta{color:#b4c7ce;font:600 10px ui-monospace,monospace;letter-spacing:.17em;text-align:right}.topmeta strong{display:block;color:#7df0d4;font-size:11px;margin-bottom:5px}
+    #objective{position:fixed;top:92px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px 14px #04121b;min-width:300px}
+    #objective .eyebrow{font:700 10px ui-monospace,monospace;letter-spacing:.24em;color:#79ead4}#objective .title{margin-top:7px;font-size:18px;font-weight:650;letter-spacing:.04em}#objective .sub{margin-top:6px;color:#bfd0d3;font-size:11px;letter-spacing:.08em}
+    #flight-readout{position:fixed;top:90px;right:26px;width:210px;padding:12px 15px 11px;border-left:3px solid #8af3d4;background:linear-gradient(110deg,#071722d9,#07172282);box-shadow:0 8px 30px #04131b66;text-shadow:0 1px 10px #03111a;pointer-events:none;z-index:1}
+    #flight-readout .label{display:block;color:#b8d0d2;font:700 9px ui-monospace,monospace;letter-spacing:.18em}#big-altitude{display:inline-block;margin:3px 7px 0 0;color:#fff5d7;font:750 39px/1 ui-monospace,monospace;letter-spacing:.01em;font-variant-numeric:tabular-nums}#flight-readout .unit{color:#ffe7ae;font:750 12px ui-monospace,monospace;letter-spacing:.12em}#flight-readout .secondary{display:flex;gap:16px;margin-top:7px;color:#d3e4df;font:650 10px ui-monospace,monospace;letter-spacing:.08em}#flight-readout .secondary b{color:#fff;font-size:13px}
+    #approach-guidance{position:fixed;top:112px;left:25px;width:250px;padding:13px 15px 14px;background:linear-gradient(140deg,#09202bdc,#07151ee0);border:1px solid #b8e5d239;border-left:3px solid #f4d895;box-shadow:0 10px 34px #03131b70;pointer-events:none;z-index:1}#approach-guidance.hidden{display:none}
+    #approach-guidance .guide-title{color:#d8e7dc;font:750 9px ui-monospace,monospace;letter-spacing:.18em}#approach-distance{float:right;color:#ffe2a4;font:800 15px ui-monospace,monospace;letter-spacing:.02em}
+    .guide-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:#9fb7b8;font:650 8px ui-monospace,monospace;letter-spacing:.12em}.guide-row b{color:#f3f4e9;font-size:9px;text-align:right;letter-spacing:.04em}
+    .guide-track{height:9px;margin-top:6px;position:relative;background:linear-gradient(90deg,#613c39,#152a31 45%,#152a31 55%,#613c39);border:1px solid #abc7bd35;border-radius:2px}.guide-track:after{content:"";position:absolute;left:50%;top:-3px;height:13px;border-left:1px solid #d8eee0a0}.guide-track i{position:absolute;left:50%;top:-4px;width:5px;height:15px;background:#fff0bd;box-shadow:0 0 9px #ffe3a8;transform:translateX(-50%);transition:left .1s}
+    #glide-track{background:linear-gradient(90deg,#623c39,#314738 50%,#314738 50%,#623c39)}#glide-track i{width:8px;height:8px;top:0;border-radius:50%}
+    #landing-advice{margin-top:12px;padding-top:9px;border-top:1px solid #c0e6d522;color:#cae2d7;font:700 9px/1.45 ui-monospace,monospace;letter-spacing:.07em}
+    #toast{position:fixed;top:184px;left:50%;transform:translateX(-50%);font:800 12px ui-monospace,monospace;letter-spacing:.18em;color:#ffe49a;opacity:0;transition:opacity .25s;text-shadow:0 0 20px #ffcf5b}
+    #course-warning{position:fixed;top:216px;left:50%;transform:translateX(-50%);padding:8px 12px;border:1px solid #ffb37370;background:#291b21a8;color:#ffe3b7;font:800 10px ui-monospace,monospace;letter-spacing:.12em;opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 0 12px #ff9c6238}
+    #course-warning.active{opacity:1;animation:caution 1.2s ease-in-out infinite alternate}
+    @keyframes caution{to{border-color:#ffb373d0;background:#442729bd}}
+    .corner{display:none;position:fixed;top:116px;width:128px;pointer-events:none}.corner.left{left:30px}.corner.right{right:30px;text-align:right}
+    .readout{margin-bottom:15px}.readout label{display:block;color:#9cb5bf;font:600 9px ui-monospace,monospace;letter-spacing:.18em}.readout strong{display:inline-block;margin-top:4px;font:650 20px ui-monospace,monospace;letter-spacing:.02em}.readout small{font:600 9px ui-monospace,monospace;color:#a6bdc4}
+    .bar{height:3px;margin-top:6px;background:#cad9df30;width:100%;overflow:hidden}.bar i{height:100%;display:block;background:#70e5d0;box-shadow:0 0 10px #53eccb;transition:width .12s}.bar.warning i{background:#ffc768;box-shadow:0 0 10px #ffc768}.bar.danger i{background:#ff6b6b;box-shadow:0 0 10px #ff6b6b}
+    #hint{position:fixed;left:50%;bottom:calc(24.5vh + 12px);transform:translateX(-50%);font:600 10px ui-monospace,monospace;letter-spacing:.12em;color:#e0e9df;background:#101b2290;padding:8px 12px;border:1px solid #d0dfd038;border-radius:2px;white-space:nowrap;pointer-events:none;text-shadow:0 1px 8px #000}
+    #panel{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#16374850,#03101bd9 75%);transition:opacity .2s;z-index:2}#panel.hidden{opacity:0;pointer-events:none}
+    .card{width:min(580px,calc(100vw - 40px));padding:36px 42px 30px;border:1px solid #a6ece042;background:linear-gradient(145deg,#102b38e8,#071722f2);box-shadow:0 24px 100px #0009;position:relative}.card:before{content:"";position:absolute;left:-1px;top:24px;height:54px;width:2px;background:#78efd5;box-shadow:0 0 16px #78efd5}
+    .kicker{font:750 10px ui-monospace,monospace;letter-spacing:.27em;color:#83ead5}.card h1{font-size:36px;line-height:1.03;letter-spacing:-.045em;margin:15px 0 10px}.card p{font-size:13px;line-height:1.65;color:#a9c1c8;max-width:420px}.card .meta{display:flex;gap:22px;margin:22px 0 24px;padding:14px 0;border-top:1px solid #c7f2e51e;border-bottom:1px solid #c7f2e51e}.card .meta span{font:600 9px ui-monospace,monospace;letter-spacing:.13em;color:#8faab2}.card .meta b{display:block;color:#e4f6f1;font-size:11px;margin-top:7px}.launch{display:flex;align-items:center;justify-content:space-between;color:#081922;background:#86f0d8;border:0;padding:13px 16px;width:100%;font:800 10px ui-monospace,monospace;letter-spacing:.16em;cursor:pointer}.launch:hover{background:#c0ffe9}.launch kbd{background:#0d3340;color:#d3fff0;border-radius:2px;padding:5px 7px;font:700 9px ui-monospace,monospace}.foot{margin-top:16px;color:#76919a;font:500 9px ui-monospace,monospace;letter-spacing:.06em}
+    @media(max-width:640px){.topline{top:14px;left:15px;right:15px}.corner.left{left:15px}.corner.right{right:15px}.corner{top:98px;width:102px}.readout strong{font-size:16px}#objective{top:78px;min-width:220px}#flight-readout{top:72px;right:10px;width:138px;padding:8px 9px}#flight-readout .label{font-size:7px}#big-altitude{font-size:27px}#flight-readout .secondary{gap:7px;font-size:8px}#flight-readout .secondary b{font-size:10px}#approach-guidance{top:168px;left:10px;width:min(224px,49vw);padding:9px 10px}#approach-guidance .guide-row{margin-top:8px;font-size:7px}#approach-guidance .guide-row b{font-size:8px}#landing-advice{font-size:8px}.card{padding:30px 25px}.card h1{font-size:30px}#hint{bottom:180px;font-size:8px;letter-spacing:.05em}}
+  </style>
+</head>
+<body>
+  <canvas id="landscape" aria-hidden="true"></canvas>
+  <canvas id="flight" aria-label="Aetherline island flight game"></canvas>
+  <div class="vignette"></div>
+  <header class="topline"><div class="brand"><span class="brandmark">✦</span><span>AETHERLINE</span></div><div class="topmeta"><strong>FLIGHT TRIALS&nbsp; / &nbsp;01</strong>PELAGIC ISLANDS&nbsp; · &nbsp;CLEAR SKY</div></header>
+  <section id="objective"><div class="eyebrow">SORTIE 01&nbsp; / &nbsp;<span id="stage">FLIGHT LINE</span></div><div class="title" id="mission">Thread the wind gates</div><div class="sub" id="missionSub">Three gates · then bring her home</div></section>
+  <aside id="flight-readout" aria-label="Live flight instruments"><span class="label">PRESSURE ALTITUDE</span><strong id="big-altitude">0837</strong><span class="unit">FT</span><div class="secondary"><span>IAS&nbsp; <b id="big-speed">118</b> KT</span><span>V/S&nbsp; <b id="big-vspeed">+000</b></span></div></aside>
+  <section id="approach-guidance" class="hidden" aria-live="polite"><div class="guide-title"><span id="approach-phase">DESCENT CORRIDOR</span> <span id="approach-distance">4.2 NM</span></div><div class="guide-row"><span>RUNWAY ALIGNMENT</span><b id="localizer-text">ON CENTERLINE</b></div><div class="guide-track"><i id="localizer-marker"></i></div><div class="guide-row"><span>GLIDE PATH</span><b id="glide-text">ON PATH</b></div><div class="guide-track" id="glide-track"><i id="glide-marker"></i></div><div class="guide-row"><span>APPROACH SPEED</span><b id="approach-speed">ON SPEED</b></div><div id="landing-advice">RUNWAY 36 · PAPI ON FINAL</div></section>
+  <div class="corner left">
+    <div class="readout"><label>ALTITUDE</label><strong id="altitude">0840</strong><small> FT</small><div class="bar"><i id="altBar" style="width:64%"></i></div></div>
+    <div class="readout"><label>VERTICAL SPEED</label><strong id="vertical">+000</strong><small> FPM</small></div>
+  </div>
+  <div class="corner right">
+    <div class="readout"><label>AIR SPEED</label><strong id="speed">118</strong><small> KTS</small><div class="bar"><i id="speedBar" style="width:58%"></i></div></div>
+    <div class="readout"><label>HEADING</label><strong id="heading">274</strong><small> °</small></div>
+  </div>
+  <div id="toast">GATE CLEARED&nbsp; +250</div>
+  <div id="course-warning" role="status" aria-live="polite"></div>
+  <div id="hint">W / S PITCH &nbsp;·&nbsp; A / D BANK &nbsp;·&nbsp; SHIFT / CTRL THROTTLE &nbsp;·&nbsp; P PAUSE</div>
+  <div id="panel"><div class="card"><div class="kicker">PELAGIC FLIGHT SCHOOL&nbsp; / &nbsp;MISSION 01</div><h1>Find your line.<br>Fly it clean.</h1><p>Carry speed through the sea gates, then set down on the island strip. Your engine, fuel and airframe remember every choice.</p><div class="meta"><span>ROUTE<b>3 WIND GATES</b></span><span>CONDITION<b>LIGHT CROSSWIND</b></span><span>CRAFT<b>ALBATROSS Mk II</b></span></div><button class="launch" id="launch"><span>START FLIGHT</span><kbd>ENTER ↵</kbd></button><div class="foot">A / D BANK &nbsp; · &nbsp; W / S PITCH &nbsp; · &nbsp; SHIFT / CTRL POWER &nbsp; · &nbsp; P PAUSE</div></div></div>
+  <div id="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

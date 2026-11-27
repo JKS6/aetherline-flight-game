@@ -1,0 +1,34 @@
+/out/
+/.chrome*/
+/.capture.mjs
+/.playthrough.mjs
+/.simtest.mjs
+/.scenario.mjs
+/.visualcheck.mjs
+/.visual-pass3/
+/.visual-pass4/
+/.visual-pass5/
+/.visualcheck-pass5.mjs
+/.playthrough-pass5.mjs
+/.stability-pass5.mjs
+/.mountain-pass5.mjs
+/.scenario-pass5.mjs
+
+# Local browser and test data
+/.chrome-pass2/
+/.visual-pass3/
+/.visual-pass4/
+/.visual-pass5/
+/out/
+
+# Local test scripts
+/.capture.mjs
+/.playthrough.mjs
+/.simtest.mjs
+/.scenario.mjs
+/.visualcheck.mjs
+/.playthrough-pass5.mjs
+/.scenario-pass5.mjs
+/.visualcheck-pass5.mjs
+/.stability-pass5.mjs
+/.mountain-pass5.mjs
